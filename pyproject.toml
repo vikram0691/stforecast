@@ -1,28 +1,139 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68.0.0", "wheel", "setuptools_scm[toml]>=7.0.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "stforecast1"
-version = "1.0.0"
-description = "Production-grade Scrub Typhus Forecasting System"
-authors = [{ name = "Dr. Vikram Singh" }]
+name = "stforecast"
+dynamic = ["version"]
+description = "Spatio-Temporal Forecasting with PyTorch"
+readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+
+authors = [{ name = "Dr Vikram Singh", email = "vsingh@icgeb.res.in" }]
+
+maintainers = [
+    { name = "Dr Vikram Singh", email = "vikram.singh7571@gmail.com" },
+]
+
+keywords = [
+    "time-series",
+    "forecasting",
+    "epidemiology",
+    "scrub-typhus",
+    "public-health",
+]
+
+# https://pypi.org/classifiers/
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
 dependencies = [
-    "pandas>=2.0",
-    "numpy>=1.24",
-    "statsforecast>=1.7",
-    "mlforecast>=0.11",
+    "joblib>=1.5.3",
+    "matplotlib>=3.9.4",
+    "mlforecast>=0.13.0",
+    "neuralforecast>=1.7.0",
+    "numpy<2.0",
+    "openmeteo-requests>=1.7.4",
+    "openpyxl>=3.1.5",
+    "pandas>=2.2.0",
     "lightgbm>=4.0",
     "optuna>=3.0",
     "pydantic>=2.0",
-    "pandera>=0.17",
-    "typer[all]",
+    "pydantic-settings>=2.0.0",
+    "python-dotenv>=1.2.1",
+    "requests-cache>=1.2.1",
+    "retry-requests>=2.0.0",
+    "scikit-learn>=1.5.0",
+    "seaborn>=0.13.2",
+    "statsforecast>=1.7.0",
+    "statsmodels>=0.14.6",
+    "tomlkit>=0.13.3",
+    "torch==2.5.1",
+    "torchvision==0.20.1",
+    "typer[all]>=0.20.1",
     "fastapi",
     "uvicorn",
     "window-ops",
-    "statsmodels",
+    "pandera>=0.17",
 ]
+
+[project.optional-dependencies]
+dev = []
+docs = []
+
+[project.scripts]
+stforecast = "stforecast.cli:app"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["stforecast*"]
+
+[tool.setuptools_scm]
+version_scheme = "guess-next-dev"
+local_scheme = "node-and-date"
+# tag_regex = "^v(?P<version>\\d+\\.\\d+\\.\\d+)$"
+tag_regex = "^v(?P<version>\\d+\\.\\d+\\.\\d+(?:\\.\\w+|[-\\w]+)?)$"
+
+[tool.setuptools.package-data]
+stforecast = ["resources/*.toml"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+
+[tool.mypy]
+python_version = "3.9"
+strict = true
+ignore_missing_imports = true
+
+[tool.uv]
+# 1. Define the CUDA index (Linux)
+[[tool.uv.index]]
+name = "pytorch-gpu"
+url = "https://download.pytorch.org/whl/cu121"
+explicit = true
+
+# 2. Define the Default PyPI index (Mac/Windows)
+# We must give it a name so we can refer to it in the 'sources' table below.
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-gpu", marker = "sys_platform == 'linux'" },
+    { index = "pypi", marker = "sys_platform == 'darwin'" },       # Now we explicitly point to "pypi"
+    { index = "pypi", marker = "sys_platform == 'win32'" },
+]
+torchvision = [
+    { index = "pytorch-gpu", marker = "sys_platform == 'linux'" },
+    { index = "pypi", marker = "sys_platform == 'darwin'" },
+    { index = "pypi", marker = "sys_platform == 'win32'" },
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.19.1",
+    "pre-commit>=4.3.0",
+    "pytest>=8.4.2",
+    "pytest-cov>=7.0.0",
+    "ruff>=0.14.10",
+]
+docs = ["furo>=2025.12.19", "myst-parser>=3.0.1", "sphinx>=7.4.7"]
